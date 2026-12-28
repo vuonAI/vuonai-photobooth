@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": ".",
+  "redirects": [
+    { "source": "/", "destination": "/khach/index.html", "permanent": false },
+    { "source": "/holobox", "destination": "/holobox/index.html", "permanent": false }
+  ]
+}

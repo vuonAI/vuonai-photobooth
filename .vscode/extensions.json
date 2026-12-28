@@ -1,8 +1,0 @@
-{
-  "recommendations": [
-    "ms-python.python",
-    "charliermarsh.ruff",
-    "ryanluker.vscode-coverage-gutters",
-    "astral-sh.ty"
-  ]
-}

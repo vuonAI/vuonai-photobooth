@@ -77,6 +77,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   padding: var(--le);
   gap: var(--le);
 }
+body[data-man="chon"] #man-chon,
+body[data-man="tet"] #man-tet,
 body[data-man="khung"] #man-khung,
 body[data-man="toa-soan"] #man-toa-soan,
 body[data-man="xong"] #man-xong { display: grid; }
@@ -203,6 +205,28 @@ button.bien-phu:active:not([disabled]) { background: var(--den-noi); box-shadow:
 .to > [hidden] { display: none; }
 .to .lop, .to .trang-day { inset: 0; width: 100%; height: 100%; }
 
+/* ---------- màn đầu: chọn mục, bấm mục nào thì vào chụp mục đó ---------- */
+#man-chon { grid-template-rows: auto minmax(0, 1fr); }
+.hang-loai { display: flex; justify-content: center; align-items: stretch; gap: var(--le); min-height: 0; }
+.the-loai {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  gap: 12px;
+  flex: 0 1 30em;
+  min-width: 0;
+  min-height: 0;
+  padding: 16px;
+  border: 4px solid var(--vang);
+  border-radius: 16px;
+  background: var(--den-noi);
+  text-align: center;
+  transition: transform .08s ease-out, background-color .12s ease-out;
+}
+.the-loai:active { transform: scale(.98); background: var(--vang-toi); }
+.the-loai img { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 0; border-radius: 8px; }
+.the-loai .ruy-bang { font-size: clamp(24px, 4vmin, 52px); }
+.the-loai small { color: var(--kem-mo); font-size: 1em; }
+
 /* ---------- màn 1: khách đứng trong khung báo ---------- */
 #man-khung {
   grid-template-columns: minmax(0, 1fr) clamp(240px, 26vw, 420px);
@@ -304,6 +328,33 @@ button.bien-phu:active:not([disabled]) { background: var(--den-noi); box-shadow:
 .nut-chup:active:not([disabled]) { transform: scale(.96); background: var(--do-toi); }
 .nut-chup[disabled] { background: #4a2b27; border-color: var(--vang-toi); color: rgba(247, 238, 216, .45); cursor: default; }
 .ghi-chu { margin: 0; color: var(--kem-mo); max-width: 17em; }
+.nut-doi-loai { min-height: 56px; width: 100%; font-size: .9em; }
+
+/* ---------- mục ảnh Tết: máy chụp cả khung ngang, AI vẽ ra sáu ảnh dọc ---------- */
+body[data-loai="tet"] :is(#to-song, #to-xong-khung) {
+  background: var(--do-toi);
+  border: 4px solid var(--vang);
+  border-radius: 8px;
+  box-shadow: 0 0 0 8px var(--do), 0 0 0 10px var(--vang);
+}
+body[data-loai="tet"] #to-song { --cao: min(90cqh, 90cqw * 9 / 16); aspect-ratio: 16 / 9; }
+body[data-loai="tet"] #to-xong-khung { --cao: min(90cqh, 90cqw * 3 / 2); aspect-ratio: 2 / 3; }
+body[data-loai="tet"] #to-song :is(.song, .o-anh) { left: 0; top: 0; width: 100%; height: 100%; filter: none; }
+body[data-loai="tet"] :is(#lop-bao, #man-khung .doi-to) { display: none; }
+#man-tet { grid-template-rows: auto minmax(0, 1fr) auto; }
+#man-tet .hang-nut { width: min(100%, 40em); justify-self: center; }
+.cho-tet { container-type: size; display: grid; place-items: center; min-height: 0; }
+.hang-tet {
+  --cot: 6;
+  --hang: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--cot), 1fr);
+  gap: 16px;
+  width: min(100cqw, ((100cqh - (var(--hang) - 1) * 16px) / var(--hang) * 2 / 3) * var(--cot) + (var(--cot) - 1) * 16px);
+}
+.hang-tet .the-anh { font-size: 1em; }
+.hang-tet .the-anh .khung-anh { aspect-ratio: 2 / 3; }
+#man-tet .muc-luu-y { font-size: 1em; text-align: center; }
 
 /* ---------- bản xem thử (không có app): trang báo ghép ngay trên trang ---------- */
 .to .anh-thu {
@@ -370,7 +421,7 @@ button.bien-phu:active:not([disabled]) { background: var(--den-noi); box-shadow:
 }
 .ban-soan .tit { font-size: clamp(26px, 4vmin, 56px); }
 /* đang gõ tên thì nhường chỗ cho bàn phím */
-.ban-soan:has(.ban-phim.mo) .tit, .ban-soan:has(.ban-phim.mo) .muc-to { display: none; }
+.ban-soan:has(.ban-phim.mo) :is(.tit, .muc-to, #muc-hoa-trang) { display: none; }
 .muc { display: grid; gap: 8px; min-width: 0; }
 .muc-ten {
   color: var(--kem-mo);
@@ -440,6 +491,32 @@ button.bien-phu:active:not([disabled]) { background: var(--den-noi); box-shadow:
 .dong-ai small { display: block; color: var(--kem-mo); font-size: .76em; }
 .dong-ai strong { font-family: var(--chu-tit); font-weight: 400; color: var(--kem); text-transform: uppercase; }
 .dong-ai.dang-viet strong::after { content: "▌"; color: var(--vang); animation: nhap-nhay .7s steps(1) infinite; }
+/* AI hóa trang: ảnh thật và bốn ảnh AI vẽ, khách chạm vào một ảnh để đưa lên báo */
+.ban-soan [hidden] { display: none; }
+.nut-ai { justify-self: start; }
+.dong-dau { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; }
+.muc-luu-y { margin: 0; color: var(--kem-mo); font-size: .76em; text-align: left; }
+.hang-anh { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.the-anh {
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 4px solid var(--vang-toi);
+  border-radius: 8px;
+  background: var(--den);
+  color: var(--kem);
+  font-size: .76em;
+  transition: border-color .12s ease-out;
+}
+.the-anh .khung-anh { display: grid; place-items: center; aspect-ratio: 3 / 2; padding-bottom: 1.5em; background: var(--den-noi); color: var(--kem-mo); }
+.the-anh .khung-anh:has(img) { padding: 0; }
+.the-anh img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.the-anh .ten-kieu { position: absolute; inset: auto 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: rgba(10, 9, 8, .78); }
+.the-anh[aria-pressed="true"] { border-color: var(--vang); font-weight: 600; }
+.the-anh[aria-pressed="true"] .ten-kieu { background: var(--vang); color: var(--den); }
+.the-anh.dang-ve .khung-anh { animation: dang-ve 1.4s ease-in-out infinite alternate; }
+@keyframes dang-ve { to { background: var(--vang-toi); color: var(--kem); } }
 .hang-nut { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; }
 .hang-nut .bien { padding-inline: 16px; }
 
@@ -520,6 +597,9 @@ body[data-buoc="in"] .dang-in { display: grid; }
 
 /* ---------- màn hình dọc ---------- */
 @media (orientation: portrait) {
+  .hang-loai { flex-direction: column; align-items: center; }
+  .the-loai { flex: 1 1 0; width: min(100%, 34em); }
+  .hang-tet { --cot: 3; --hang: 2; }
   #man-khung { grid-template-columns: none; grid-template-rows: auto minmax(0, 1fr) auto; }
   .tit { font-size: clamp(28px, 6.4vw, 84px); line-height: 1.2; }
   .ban-dieu-khien { gap: 20px; }
@@ -540,12 +620,27 @@ body[data-buoc="in"] .dang-in { display: grid; }
   .ban-soan .tit { display: none; }
 }
 
+/* màn ngang có thêm mục AI: bớt tiêu đề và khoảng trống, giữ nút Ra báo trong màn hình */
+@media (orientation: landscape) {
+  .ban-soan:has(.hang-anh:not([hidden])) { gap: 12px; }
+  .ban-soan:has(.hang-anh:not([hidden])) :is(.tit, .muc-to .muc-ten) { display: none; }
+}
+@media (orientation: landscape) and (max-height: 1000px) {
+  .ban-soan:has(#muc-hoa-trang:not([hidden])) { gap: 12px; }
+  .ban-soan:has(#muc-hoa-trang:not([hidden])) :is(.tit, .muc-to .muc-ten) { display: none; }
+}
+@media (orientation: landscape) and (max-height: 760px) {
+  .ban-soan:has(#muc-hoa-trang:not([hidden])) { gap: 8px; }
+  .ban-soan:has(#muc-hoa-trang:not([hidden])) .muc { gap: 4px; }
+  .ban-soan:has(#muc-hoa-trang:not([hidden])) .the-chon { min-height: 48px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 </style>
 </head>
-<body data-man="khung" data-buoc="san-sang">
+<body data-loai="bao" data-buoc="san-sang">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="hinh-sao" viewBox="0 0 24 24"><path d="M12 1.5l3 6.9 7.5.7-5.7 5 1.7 7.4L12 17.6l-6.5 3.9 1.7-7.4-5.7-5 7.5-.7z"/></symbol>
@@ -554,13 +649,26 @@ body[data-buoc="in"] .dang-in { display: grid; }
   <symbol id="mui-phai" viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></symbol>
 </svg>
 
-<!-- Màn 1: khách thấy mình nằm sẵn trong khung báo, đổi khung rồi chụp. Mở lên là ở đây. -->
+<!-- Màn đầu: chọn mục. Chỉ có một mục (chưa bật AI, bản xem thử) thì bỏ qua màn này. -->
+<main class="man" id="man-chon">
+  <h1 class="tit">
+    <svg class="tit-sao"><use href="#hinh-sao"/></svg>
+    <span class="tit-dong">
+      <svg class="tia"><use href="#hinh-tia"/></svg>
+      <span class="tit-chu">Bạn muốn <b>chụp gì?</b></span>
+      <svg class="tia tia-phai"><use href="#hinh-tia"/></svg>
+    </span>
+  </h1>
+  <div class="hang-loai" id="chon-loai"></div>
+</main>
+
+<!-- Màn 1: khách thấy mình nằm sẵn trong khung báo, đổi khung rồi chụp. -->
 <main class="man" id="man-khung">
   <h1 class="tit">
     <svg class="tit-sao"><use href="#hinh-sao"/></svg>
     <span class="tit-dong">
       <svg class="tia"><use href="#hinh-tia"/></svg>
-      <span class="tit-chu">Bước vào <b>trang nhất</b></span>
+      <span class="tit-chu" id="tit-khung"></span>
       <svg class="tia tia-phai"><use href="#hinh-tia"/></svg>
     </span>
   </h1>
@@ -576,14 +684,35 @@ body[data-buoc="in"] .dang-in { display: grid; }
     </div>
   </div>
   <div class="ban-dieu-khien">
-    <div class="bien bang-ten" id="ten-bao"><strong>Nhật Báo Kỷ Niệm</strong><span>Chuyện của bạn, lên mặt báo</span></div>
+    <div class="bien bang-ten" id="ten-bao"><strong id="bien-ten"></strong><span id="bien-loi"></span></div>
     <div class="doi-to">
       <button class="nut-tron" id="nut-truoc" type="button" aria-label="Tờ báo trước"><svg aria-hidden="true"><use href="#mui-trai"/></svg></button>
       <div class="ten-to" aria-live="polite"><span class="ruy-bang" id="ten-to">&nbsp;</span><span class="thu-tu" id="thu-tu">&nbsp;</span></div>
       <button class="nut-tron" id="nut-sau" type="button" aria-label="Tờ báo sau"><svg aria-hidden="true"><use href="#mui-phai"/></svg></button>
     </div>
     <button class="nut-chup" id="nut-chup" type="button">Chụp</button>
-    <p class="ghi-chu">Đổi tờ báo bằng hai mũi tên, bấm nút đỏ, máy đếm <span id="so-giay">5</span> giây rồi chụp</p>
+    <p class="ghi-chu" id="ghi-chu"></p>
+    <button class="bien bien-phu nut-doi-loai" id="nut-doi-loai" type="button">Chọn mục khác</button>
+  </div>
+</main>
+
+<!-- Màn 2 của mục ảnh Tết: sáu ảnh AI vẽ, ảnh nào xong hiện trước, chạm để xem lớn, in và tải. -->
+<main class="man" id="man-tet">
+  <h1 class="tit">
+    <svg class="tit-sao"><use href="#hinh-sao"/></svg>
+    <span class="tit-dong">
+      <svg class="tia"><use href="#hinh-tia"/></svg>
+      <span class="tit-chu">Ảnh Tết <b>của bạn</b></span>
+      <svg class="tia tia-phai"><use href="#hinh-tia"/></svg>
+    </span>
+  </h1>
+  <div class="cho-tet"><div class="hang-tet" id="chon-tet"></div></div>
+  <div class="muc">
+    <p class="muc-luu-y" id="luu-y-tet" aria-live="polite"></p>
+    <div class="hang-nut">
+      <button class="bien bien-phu" id="tet-chup-lai" type="button">Chụp lại</button>
+      <button class="bien" id="tet-xong" type="button">Xong</button>
+    </div>
   </div>
 </main>
 
@@ -626,6 +755,11 @@ body[data-buoc="in"] .dang-in { display: grid; }
       <span class="muc-ten">Nước ảnh</span>
       <div class="hang-chon" id="chon-loc"></div>
     </div>
+    <div class="muc" id="muc-hoa-trang" hidden>
+      <div class="dong-dau"><span class="muc-ten">Hóa trang bằng AI</span><p class="muc-luu-y" id="luu-y-ai" aria-live="polite"></p></div>
+      <button class="the-chon nut-ai" id="nut-hoa-trang" type="button"></button>
+      <div class="hang-anh" id="chon-anh" hidden></div>
+    </div>
     <div class="hang-nut">
       <button class="bien bien-phu" id="nut-chup-lai" type="button">Chụp lại</button>
       <button class="bien" id="nut-ra-bao" type="button">Ra báo</button>
@@ -635,26 +769,26 @@ body[data-buoc="in"] .dang-in { display: grid; }
 
 <!-- Màn 3: số báo đã xong. -->
 <main class="man" id="man-xong">
-  <div class="san-bao"><div class="to" id="to-xong-khung"><img class="trang-day hien" id="to-xong" alt="Trang nhất của bạn"></div></div>
+  <div class="san-bao"><div class="to" id="to-xong-khung"><img class="trang-day hien" id="to-xong" alt="Ảnh đã xong của bạn"></div></div>
   <div class="viec-tiep">
     <h1 class="tit">
       <svg class="tit-sao"><use href="#hinh-sao"/></svg>
       <span class="tit-dong">
         <svg class="tia"><use href="#hinh-tia"/></svg>
-        <span class="tit-chu">Số báo <b>đã ra lò</b></span>
+        <span class="tit-chu" id="tit-xong"></span>
         <svg class="tia tia-phai"><use href="#hinh-tia"/></svg>
       </span>
     </h1>
     <div class="ma-qr" id="ma-qr">
       <div class="khung-qr" id="hinh-qr"></div>
-      <p>Quét mã để tải trang báo về điện thoại</p>
+      <p id="loi-qr"></p>
     </div>
     <div class="nut-xong">
-      <button class="bien" id="nut-in" type="button">In báo</button>
-      <button class="bien bien-phu" id="nut-sua" type="button">Sửa lại</button>
+      <button class="bien" id="nut-in" type="button"></button>
+      <button class="bien bien-phu" id="nut-sua" type="button"></button>
       <button class="bien bien-phu" id="nut-moi" type="button">Chụp tấm mới</button>
     </div>
-    <p class="hen-ve">Tự về màn chụp sau <span id="tu-ve">60</span> giây</p>
+    <p class="hen-ve">Tự về màn đầu sau <span id="tu-ve">60</span> giây</p>
   </div>
 </main>
 
@@ -673,19 +807,50 @@ const DANH_SACH_MAU = "../mau/danh-sach.json";
 const LOP_NHO = (slug) => `../mau/nho/${slug}.png`;
 const HINH_SONG = "/api/aquisition/stream.mjpg";
 const CONG_KHACH = `http://${location.hostname}:8001/khach`;   // plugin bao_xua nhận tên khách ở đây
+// Cùng plugin đó nhờ AI vẽ ảnh, mỗi ảnh mất chừng một phút. Trình duyệt chỉ mở 6 đường tới một tên máy, nên việc vẽ
+// đi bằng tên kia của chính máy này để không chặn đường gửi tên khách.
+const CONG_HOA_TRANG = `http://${location.hostname === "localhost" ? "127.0.0.1" : "localhost"}:8001/hoa-trang`;
+const VE_CUNG_LUC = 6;
 const CHO_SOAN_GIAY = 180;              // không ai chạm ở tòa soạn thì về màn chụp
 const CHO_XONG_GIAY = 60;
+const CHO_KHUNG_GIAY = 90;              // đứng ở màn chụp mà không chạm gì thì về màn chọn mục
 const TRANG_QUAN_TRI = "/#/admin";
 const TEN_DAI_NHAT = 16;
 const TRANG_RONG = 1654, TRANG_CAO = 2339;
 const NUOC_ANH = [["", "Đen trắng"], ["nau", "Nâu xưa"], ["mau", "Màu phim"], ["dam", "Đậm nét"]];
 const KIEU_TIT = [["", "Không tít"], ["anh-hung", "Người hùng"], ["hai-huoc", "Hài hước"], ["noi-tieng", "Nổi tiếng"]];
 
+// các mục ở màn đầu; chữ nào khác nhau giữa các mục thì nằm ở đây
+const LOAI = {
+  bao: {
+    ten: "Báo xưa", moTa: "Lên trang nhất của 10 tờ báo xưa", hinh: "the-bao.jpg",
+    titKhung: ["Bước vào", "trang nhất"], bien: ["Nhật Báo Kỷ Niệm", "Chuyện của bạn, lên mặt báo"],
+    ghiChu: (giay) => `Đổi tờ báo bằng hai mũi tên, bấm nút đỏ, máy đếm ${giay} giây rồi chụp`,
+    titXong: ["Số báo", "đã ra lò"], loiQr: "Quét mã để tải trang báo về điện thoại", nutIn: "In báo", nutSua: "Sửa lại",
+  },
+  tet: {
+    ten: "Ảnh Tết", moTa: "Chụp một lần, AI vẽ sáu ảnh xuân", hinh: "the-tet.jpg",
+    titKhung: ["Chụp ảnh", "đón Tết"], bien: ["Xuân Về", "Một lần chụp, sáu ảnh Tết"],
+    ghiChu: (giay) => `Bấm nút đỏ, máy đếm ${giay} giây rồi chụp. Ảnh được gửi tới dịch vụ AI bên ngoài để vẽ, có trẻ em thì nhờ người lớn bấm`,
+    titXong: ["Ảnh Tết", "đã xong"], loiQr: "Quét mã để tải ảnh về điện thoại", nutIn: "In ảnh", nutSua: "Xem ảnh khác",
+  },
+};
+
 // ---------- trạng thái ----------
 const $ = (id) => document.getElementById(id);
 let mau = [];            // [{slug, ten, o_anh}]
 let iMau = 0;            // tờ báo đang chọn
-let anhId = null;        // ảnh khách vừa chụp
+let anhId = null;        // ảnh đang lên báo: ảnh thật, hoặc ảnh hóa trang khách chọn
+let anhThat = null;      // ảnh máy vừa chụp
+const daRaBao = new Set();   // các ảnh khách đã bấm Ra báo, có thể đã quét mã tải về
+let loai = "bao";        // mục khách đang chụp, một khóa của LOAI
+let soGiay = 5;          // số giây đếm ngược
+let kieuTet = [];        // các concept ảnh Tết [{ma, ten}], rỗng khi app chưa bật AI
+let kieuHoaTrang = {};   // các kiểu AI hóa trang của từng tờ {slug: [{ma, ten}]}, rỗng khi app chưa bật AI
+let anhHoaTrang = {};    // {slug hoặc "tet": {ma kiểu: "dang-ve" | "loi" | mã ảnh}}, chỉ có bộ khách đã nhờ AI vẽ
+let anhChon = {};        // {slug: mã ảnh} khách đã chọn cho từng tờ
+let dangVe = 0;          // số ảnh AI đang vẽ
+const choVe = [];        // các ảnh chờ tới lượt vẽ
 let loc = "", chuDe = "", ten = "";
 let titHienTai = "";     // dòng tít phóng viên AI vừa viết cho tờ đang chọn
 let dangChup = false, dangLat = false;
@@ -771,7 +936,7 @@ function chupThu() {
       anhThu = anhGiuCho();
     }
     anhId = `thu-${Date.now()}`;
-    setTimeout(() => moToaSoan(true), 500);
+    setTimeout(chupXong, 500);
   }, 5000);
 }
 
@@ -799,9 +964,9 @@ function veTrangThu(to) {
 const kenh = "BroadcastChannel" in window ? new BroadcastChannel("bao-xua") : null;
 function baoHolobox() {
   if (!mau[iMau]) return;
-  const tin = { loai: "trang-thai", slug: mau[iMau].slug, man: document.body.dataset.man, anhId, loc, tit: chuDe ? titHienTai : "" };
+  const tin = { loai: "trang-thai", slug: mau[iMau].slug, man: document.body.dataset.man, anhId: loai === "bao" ? anhId : null, loc, tit: chuDe ? titHienTai : "" };
   try { localStorage.setItem("bao-xua-trang-thai", JSON.stringify(tin)); } catch (loi) { /* không lưu được thì thôi */ }
-  if (kenh) kenh.postMessage(THU && anhId ? { ...tin, anhThu } : tin);   // bản xem thử gửi kèm ảnh vì không có app để tải
+  if (kenh) kenh.postMessage(THU && tin.anhId ? { ...tin, anhThu } : tin);   // bản xem thử gửi kèm ảnh vì không có app để tải
 }
 if (kenh) kenh.onmessage = (e) => { if (e.data && e.data.loai === "hoi") baoHolobox(); };
 
@@ -866,7 +1031,7 @@ function datKhung(i) {
 
 // lật trang: tờ cũ xoay khuất đi, tờ mới xoay vào từ phía bên kia
 async function doiTo(buoc, to = $("to-song"), saoKhiKhuat = null) {
-  if (!mau.length || dangLat || dangChup) return;
+  if (loai !== "bao" || !mau.length || dangLat || dangChup) return;
   dangLat = true;
   const ra = buoc > 0 ? -1 : 1;
   const khuat = (dau) => ({ transform: `rotateY(${dau * 84}deg) translateX(${dau * 10}%) scale(.94)`, filter: "brightness(.45)" });
@@ -883,18 +1048,58 @@ async function doiTo(buoc, to = $("to-song"), saoKhiKhuat = null) {
   }
 }
 
+// ---------- màn đầu: chọn mục ----------
+const cacLoai = () => (kieuTet.length ? ["bao", "tet"] : ["bao"]);
+
+function datLoai(ma) {
+  loai = ma;
+  document.body.dataset.loai = ma;
+  const l = LOAI[ma];
+  const datTit = (id, [dau, cuoi]) => $(id).replaceChildren(`${dau} `, Object.assign(document.createElement("b"), { textContent: cuoi }));
+  datTit("tit-khung", l.titKhung);
+  datTit("tit-xong", l.titXong);
+  [$("bien-ten").textContent, $("bien-loi").textContent] = l.bien;
+  $("ghi-chu").textContent = l.ghiChu(soGiay);
+  $("loi-qr").textContent = l.loiQr;
+  $("nut-in").textContent = l.nutIn;
+  $("nut-sua").textContent = l.nutSua;
+}
+
+function veManDau() {
+  if (cacLoai().length < 2) { datLoai("bao"); veManKhung(); return; }
+  donLuot();
+  $("chon-loai").replaceChildren(...cacLoai().map((ma) => {
+    const the = Object.assign(document.createElement("button"), { type: "button", className: "the-loai" });
+    the.append(
+      Object.assign(document.createElement("img"), { src: LOAI[ma].hinh, alt: "" }),
+      Object.assign(document.createElement("span"), { className: "ruy-bang", textContent: LOAI[ma].ten }),
+      Object.assign(document.createElement("small"), { textContent: LOAI[ma].moTa }),
+    );
+    the.addEventListener("click", () => { datLoai(ma); veManKhung(); });
+    return the;
+  }));
+  doiMan("chon");
+}
+
 // ---------- màn 1: chụp ----------
-function veManKhung() {
+function donLuot(boHet = false) {
   dangChup = false;
   clearInterval(henDem);
   clearTimeout(henCanhGac);
   clearTimeout(henAi);
   $("dem").replaceChildren();
   $("nut-chup").disabled = false;
+  donHoaTrang(boHet);
   anhId = null;
   loc = chuDe = ten = titHienTai = "";
   guiKhach();                            // xóa tên khách trước ở phía máy in
+}
+
+function veManKhung(boHet = false) {
+  donLuot(boHet);
+  $("nut-doi-loai").hidden = cacLoai().length < 2;
   doiMan("khung", "san-sang");
+  henKhongAiCham();
 }
 
 async function chup() {
@@ -948,7 +1153,7 @@ function nhanTrangThaiMay(d) {
   if (d.jobmodel && d.jobmodel.present_mediaitem_id) anhId = d.jobmodel.present_mediaitem_id;
   if (d.target === "finished") {               // ảnh đã vào thư viện
     clearTimeout(henCanhGac);
-    if (anhId) moToaSoan(true);
+    if (anhId) chupXong();
     else { veManKhung(); baoTin("Tấm vừa rồi chưa chụp được, bấm chụp lại", true); }
     return;
   }
@@ -985,7 +1190,11 @@ async function guiKhach() {
   if (THU) return titThu();
   try {
     const tra = await fetch(CONG_KHACH, { method: "POST", body: JSON.stringify({ ten, chu_de: chuDe }) });
-    return tra.ok ? await tra.json() : null;
+    if (!tra.ok) return null;
+    const tin = await tra.json();
+    kieuHoaTrang = tin.hoa_trang || {};
+    kieuTet = tin.tet || [];
+    return tin;
   } catch (loi) {
     return null;                             // cổng nhận tên chưa mở: báo vẫn ra, chỉ thiếu dòng tít riêng
   }
@@ -1033,6 +1242,124 @@ function vietTit() {
     };
     go();
   }, 900);
+}
+
+// ---------- AI hóa trang ----------
+// Mỗi ảnh AI vẽ là một ảnh riêng trong thư viện, nên đổi ảnh chỉ là đổi anhId; tờ báo, nước ảnh, tít và in dùng như thường.
+const xoaAnh = (id) => fetch(`/api/mediacollection/${id}`, { method: "DELETE" }).catch(() => {});
+
+// một ô ảnh; x là mã ảnh, "dang-ve" hoặc "loi"
+function theAnh(nhan, x, khiCham) {
+  const nut = document.createElement("button");
+  nut.type = "button";
+  nut.className = "the-anh" + (x === "dang-ve" ? " dang-ve" : "");
+  nut.disabled = x === "dang-ve";
+  nut.setAttribute("aria-pressed", String(x === anhId));
+  const khung = Object.assign(document.createElement("span"), { className: "khung-anh" });
+  if (x === "dang-ve") khung.textContent = "Đang vẽ";
+  else if (x === "loi") khung.textContent = "Vẽ lại";
+  else khung.append(Object.assign(document.createElement("img"), { alt: "", src: `/api/filter/${x}?filter=original` }));
+  nut.append(khung, Object.assign(document.createElement("span"), { className: "ten-kieu", textContent: nhan }));
+  nut.addEventListener("click", khiCham);
+  return nut;
+}
+
+function veHoaTrang() {
+  const to = mau[iMau], cacKieu = kieuHoaTrang[to.slug] || [], cuaTo = anhHoaTrang[to.slug];
+  $("muc-hoa-trang").hidden = !cacKieu.length;
+  $("nut-hoa-trang").hidden = Boolean(cuaTo);
+  $("nut-hoa-trang").textContent = `Vẽ ${cacKieu.length} ảnh kiểu ${to.ten}`;
+  $("chon-anh").hidden = !cuaTo;
+  const luuY = $("luu-y-ai");
+  if (!cuaTo) {
+    luuY.textContent = "Ảnh sẽ được gửi tới dịch vụ AI bên ngoài. Có trẻ em thì nhờ người lớn bấm";
+    return;
+  }
+  const kq = Object.values(cuaTo);
+  const conVe = kq.filter((x) => x === "dang-ve").length, loi = kq.filter((x) => x === "loi").length;
+  luuY.textContent = conVe ? `Đang vẽ ${conVe} ảnh, chừng một phút. Bạn cứ nhập tên, chọn tít`
+    : loi === kq.length ? "AI chưa vẽ được. Chạm một ô để thử lại, hoặc dùng ảnh thật"
+    : loi ? "Chạm ảnh bạn thích, ô bị lỗi thì chạm để vẽ lại" : "Chạm ảnh bạn thích để đưa lên báo";
+
+  $("chon-anh").replaceChildren(
+    theAnh("Ảnh thật", anhThat, () => chonAnh(anhThat)),
+    ...cacKieu.map(({ ma, ten }) => {
+      const x = cuaTo[ma];
+      return theAnh(ten, x, () => (x === "loi" ? veMotKieu(cuaTo, ma) : chonAnh(x)));
+    }),
+  );
+}
+
+// sáu ảnh Tết: chạm ảnh nào thì mở ảnh đó ra xem lớn, in và quét mã
+function veTet() {
+  const cuaTo = anhHoaTrang.tet || {}, kq = Object.values(cuaTo);
+  const conVe = kq.filter((x) => x === "dang-ve").length;
+  $("luu-y-tet").textContent = conVe ? `AI đang vẽ, còn ${conVe} ảnh. Ảnh nào xong sẽ hiện trước, chạm vào để xem lớn và in`
+    : kq.includes("loi") ? "Chạm vào ảnh để xem lớn và in, ô bị lỗi thì chạm để vẽ lại" : "Chạm vào ảnh để xem lớn, in và tải về";
+  $("chon-tet").replaceChildren(...kieuTet.map(({ ma, ten }) => {
+    const x = cuaTo[ma];
+    return theAnh(ten, x, () => {
+      if (x === "loi") { veMotKieu(cuaTo, ma); return; }
+      anhId = x;
+      moManXong();
+    });
+  }));
+}
+
+const veCacAnh = () => (loai === "tet" ? veTet() : veHoaTrang());
+
+function chonAnh(id) {
+  if (id === anhId) return;
+  anhId = anhChon[mau[iMau].slug] = id;
+  veHoaTrang();
+  xemTruoc();
+  baoHolobox();
+}
+
+async function veMotKieu(cuaTo, ma) {
+  const luotKhach = anhHoaTrang, that = anhThat;
+  cuaTo[ma] = "dang-ve";
+  veCacAnh();
+  if (dangVe >= VE_CUNG_LUC) await new Promise((toiLuot) => choVe.push(toiLuot));   // người vẽ xong nhường lại chỗ của mình
+  else dangVe += 1;
+  let id = null;
+  try {
+    if (luotKhach === anhHoaTrang) id = (await (await goi(CONG_HOA_TRANG, { method: "POST", body: JSON.stringify({ id: that, kieu: ma }) })).json()).id;
+  } catch (loi) { /* ô này hiện "Vẽ lại" */ }
+  if (choVe.length) choVe.shift()(); else dangVe -= 1;
+  if (luotKhach !== anhHoaTrang) {           // khách đã đi: ảnh về muộn thì gỡ luôn
+    if (id) xoaAnh(id);
+    return;
+  }
+  cuaTo[ma] = id || "loi";
+  veCacAnh();
+  henKhongAiCham();                          // khách đang đứng chờ, đừng tính là bỏ đi
+}
+
+function veCaBo(bo, cacKieu) {
+  if (anhHoaTrang[bo] || !anhThat) return;
+  const cuaTo = anhHoaTrang[bo] = {};
+  for (const { ma } of cacKieu) cuaTo[ma] = "dang-ve";
+  for (const { ma } of cacKieu) veMotKieu(cuaTo, ma);
+}
+
+// sang tờ khác thì hiện các kiểu của tờ đó, cùng ảnh khách đã chọn cho nó
+function doiHoaTrang() {
+  anhId = anhChon[mau[iMau].slug] || anhThat;
+  veHoaTrang();
+}
+
+// hết lượt khách: ảnh Tết giữ đủ sáu ảnh, ảnh hóa trang chỉ giữ ảnh đã ra báo; khách chụp lại thì bỏ hết
+function donHoaTrang(boHet) {
+  for (const [bo, cuaBo] of Object.entries(anhHoaTrang)) {
+    for (const x of Object.values(cuaBo)) {
+      if (x !== "dang-ve" && x !== "loi" && (boHet || (bo !== "tet" && !daRaBao.has(x)))) xoaAnh(x);
+    }
+  }
+  anhHoaTrang = {};
+  anhChon = {};
+  anhThat = null;
+  daRaBao.clear();
 }
 
 function veTheChon(o, cacLuaChon, dangChon, khiChon) {
@@ -1093,11 +1420,27 @@ function dongBanPhim() {
   if (chuDe) vietTit();                       // tên đổi thì phóng viên viết lại tít
 }
 
+const chupXong = () => (loai === "tet" ? moTet() : moToaSoan(true));
+
+// ---------- màn 2 của mục ảnh Tết ----------
+function moTet() {
+  dangChup = false;
+  $("nut-chup").disabled = false;
+  if (!anhThat) {                            // vừa chụp xong; quay lại từ màn 3 thì các ảnh đã có
+    anhThat = anhId;
+    veCaBo("tet", kieuTet);
+  }
+  doiMan("tet");
+  veTet();
+  henKhongAiCham();
+}
+
 async function moToaSoan(moiChup) {
   dangChup = false;
   $("nut-chup").disabled = false;
   if (moiChup) {
     loc = chuDe = ten = titHienTai = "";
+    anhThat = anhId;
     await guiKhach();
     // chốt ngay tờ báo khách đang chọn: khách bỏ đi giữa chừng thì thư viện vẫn có trang báo
     if (!THU) {
@@ -1109,6 +1452,7 @@ async function moToaSoan(moiChup) {
   $("dong-ai").hidden = !chuDe;
   dongBanPhim();
   veLuaChon();
+  veHoaTrang();
   doiMan("toa-soan");
   xemTruoc();
   if (moiChup) {
@@ -1120,16 +1464,18 @@ async function moToaSoan(moiChup) {
   henKhongAiCham();
 }
 
+// màn "xong" không có ở đây: nó dùng henVe để đếm ngược tự về
 function henKhongAiCham() {
+  const giay = { khung: cacLoai().length > 1 && CHO_KHUNG_GIAY, "toa-soan": CHO_SOAN_GIAY, tet: CHO_SOAN_GIAY }[document.body.dataset.man];
+  if (!giay) return;
   clearTimeout(henVe);
-  if (document.body.dataset.man !== "toa-soan") return;
-  henVe = setTimeout(veManKhung, CHO_SOAN_GIAY * 1000);
+  henVe = setTimeout(veManDau, giay * 1000);
 }
 
 function chupLai() {
-  const bo = anhId;
-  veManKhung();
-  if (bo && !THU) fetch(`/api/mediacollection/${bo}`, { method: "DELETE" }).catch(() => {});   // tấm khách bỏ thì gỡ khỏi thư viện
+  const bo = anhThat;
+  veManKhung(true);
+  if (bo && !THU) xoaAnh(bo);                // tấm khách bỏ thì gỡ khỏi thư viện
 }
 
 async function raBao() {
@@ -1148,6 +1494,7 @@ async function raBao() {
     baoTin("Chưa dựng được trang báo này, bấm Ra báo lại hoặc thử tờ khác", true);
     return;
   }
+  daRaBao.add(anhId);
   moManXong();
 }
 
@@ -1169,7 +1516,7 @@ function moManXong() {
   henVe = setInterval(() => {
     con -= 1;
     $("tu-ve").textContent = Math.max(0, con);
-    if (con <= 0) veManKhung();
+    if (con <= 0) veManDau();
   }, 1000);
   veMaQr(anhId);
 }
@@ -1197,9 +1544,9 @@ async function inBao() {
   nut.disabled = true;
   try {
     await goi(`/api/share/actions/${anhId}/${hanhDongIn}`, { method: "POST" });
-    baoTin("Đã gửi lệnh in báo, lấy báo ở máy in");
+    baoTin("Đã gửi lệnh in, bạn lấy ở máy in");
   } catch (loi) {
-    baoTin("Chưa in được, nhờ nhân viên kiểm tra máy in rồi bấm In báo lại", true);
+    baoTin("Chưa in được, nhờ nhân viên kiểm tra máy in rồi bấm in lại", true);
   }
   setTimeout(() => { nut.disabled = false; }, 4000);
 }
@@ -1208,15 +1555,19 @@ async function inBao() {
 $("nut-chup").addEventListener("click", chup);
 $("nut-truoc").addEventListener("click", () => doiTo(-1));
 $("nut-sau").addEventListener("click", () => doiTo(1));
-const doiToSoan = (buoc) => doiTo(buoc, $("to-soan"), async () => { chuDe ? vietTit() : xemTruoc(); });
+const doiToSoan = (buoc) => doiTo(buoc, $("to-soan"), async () => { doiHoaTrang(); chuDe ? vietTit() : xemTruoc(); });
 $("soan-truoc").addEventListener("click", () => doiToSoan(-1));
 $("soan-sau").addEventListener("click", () => doiToSoan(1));
 $("o-ten").addEventListener("click", () => ($("ban-phim").classList.contains("mo") ? dongBanPhim() : moBanPhim()));
 $("nut-chup-lai").addEventListener("click", chupLai);
 $("nut-ra-bao").addEventListener("click", raBao);
+$("nut-hoa-trang").addEventListener("click", () => veCaBo(mau[iMau].slug, kieuHoaTrang[mau[iMau].slug]));
+$("nut-doi-loai").addEventListener("click", veManDau);
+$("tet-chup-lai").addEventListener("click", chupLai);
+$("tet-xong").addEventListener("click", veManDau);
 $("nut-in").addEventListener("click", inBao);
-$("nut-sua").addEventListener("click", () => moToaSoan(false));
-$("nut-moi").addEventListener("click", veManKhung);
+$("nut-sua").addEventListener("click", () => (loai === "tet" ? moTet() : moToaSoan(false)));
+$("nut-moi").addEventListener("click", () => veManKhung());
 
 // vuốt ngang trên tờ báo để đổi tờ
 for (const [id, doi] of [["to-song", doiTo], ["to-soan", doiToSoan]]) {
@@ -1285,17 +1636,16 @@ async function khoiDong() {
   } catch (loi) {
     baoTin("Không đọc được danh sách mẫu báo, nhờ nhân viên kiểm tra", true);
   }
-  guiKhach();
-  doiMan("khung", "san-sang");
-
   if (cauHinh) {
     const chiaSe = cauHinh.share || {};
     const in1 = chiaSe.sharing_enabled && (chiaSe.actions || []).find((a) => a.processing && !a.processing.ask_user_for_parameter_input);
     hanhDongIn = in1 ? in1.id : null;
     const chup1 = ((cauHinh.actions || {}).image || []).find((a) => a.id === HANH_DONG_CHUP);
-    if (chup1) $("so-giay").textContent = Math.round(chup1.jobcontrol.countdown_capture);
+    if (chup1) soGiay = Math.round(chup1.jobcontrol.countdown_capture);
     else baoTin(`Chưa có hành động chụp "${HANH_DONG_CHUP}" trong cấu hình, nhờ nhân viên kiểm tra`, true);
   }
+  await guiKhach();                          // cho biết app có bật AI không, từ đó có những mục nào
+  veManDau();
 }
 khoiDong();
 </script>

@@ -2,7 +2,8 @@
 
 Giao diện quầy chụp ảnh báo xưa, trang tĩnh, không cần dựng.
 
-- `khach/`: màn hình khách (đứng trong khung báo, chụp, tòa soạn, ra báo)
+- `khach/`: màn hình khách. Màn đầu cho chọn mục: Báo xưa (đứng trong khung báo, chụp, tòa soạn, ra báo) hoặc Ảnh Tết
+  (chụp một lần, AI vẽ sáu ảnh). Máy chủ chưa bật AI thì vào thẳng Báo xưa
 - `holobox/`: màn hình thứ hai cho hộp hologram đứng 9:16
 - `mau/`: bản nhỏ của 10 mẫu báo, do kho máy chủ vẽ ra
 

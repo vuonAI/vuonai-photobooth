@@ -1,15 +1,25 @@
-# vuonai-photobooth
+# VuonAI Photobooth
 
-Giao diện quầy chụp ảnh báo xưa, trang tĩnh, không cần dựng.
+Ứng dụng photobooth Flutter native nằm trong `flutter_app/`, hỗ trợ Windows và Android. Màn mode lấy danh sách action trực tiếp từ photobooth backend.
 
-- `khach/`: màn hình khách. Màn đầu cho chọn mục: Báo xưa (đứng trong khung báo, chụp, tòa soạn, ra báo) hoặc Ảnh Tết
-  (chụp một lần, AI vẽ sáu ảnh). Máy chủ chưa bật AI thì vào thẳng Báo xưa
-- `holobox/`: màn hình thứ hai cho hộp hologram đứng 9:16
-- `mau/`: bản nhỏ của 10 mẫu báo, do kho máy chủ vẽ ra
+## Chạy app
 
-Máy chủ (camera, ghép báo, in): [vuonai-photobooth-be](https://github.com/vuonAI/vuonai-photobooth-be).
+```powershell
+cd flutter_app
+flutter pub get
+flutter run -d windows
+```
 
-Mở trên trang tĩnh như Vercel thì giao diện tự chạy bản xem thử: dùng camera của trình duyệt, ghép báo ngay trên trang,
-không lưu ảnh và không in. Muốn Holobox đổi theo màn hình khách thì mở hai trang trong cùng một trình duyệt.
+Android cần Android SDK command-line tools và thiết bị/emulator. Trên emulator, app mặc định gọi backend tại `10.0.2.2:8002`. Trên điện thoại thật, mở Cài đặt kết nối trong app và nhập IP LAN của máy photobooth cùng cổng backend `8002` và plugin Báo xưa `8001`.
 
-Xem trên máy: `python3 -m http.server 8080` rồi mở http://localhost:8080/khach/index.html
+Backend photobooth cần lắng nghe địa chỉ LAN bằng `--host 0.0.0.0`. Để Flutter trên thiết bị khác gọi plugin Báo xưa, đặt `BAO_XUA_HOST=0.0.0.0` khi chạy backend. Mặc định plugin chỉ lắng nghe loopback. Cho phép các cổng này qua firewall của máy photobooth.
+
+## Kiểm tra
+
+```powershell
+cd flutter_app
+flutter analyze
+flutter build windows
+```
+
+`khach/`, `holobox/` và các file HTML cũ còn trong repo là giao diện tĩnh trước đây. App Flutter không dùng các route web đó.
